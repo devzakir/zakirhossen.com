@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, renameSync, rmdirSync } from 'node:fs';
 import { content } from './src/data/content.ts';
 
 /*
@@ -29,8 +29,32 @@ const postDates = Object.fromEntries(
 const newest = (...dates) => dates.filter(Boolean).sort().at(-1);
 const newestPost = newest(...Object.values(postDates));
 
+/*
+ * Pages served WITHOUT a trailing slash.
+ *
+ * The site is directory-style (/now/, /writing/x/), but /about is the Person's
+ * `url` on every Lomeyo site and the target of every blog byline, written as
+ * https://zakirhossen.com/about (context lomeyo/seo-network.md). Built as
+ * about/index.html, Cloudflare Pages would 308 /about → /about/ and every
+ * byline would land on a redirect. Built as about.html, Pages serves /about
+ * with a 200 and sends /about/ and /about.html to it.
+ */
+const FILE_PAGES = ['about'];
+const filePages = {
+  name: 'file-pages',
+  hooks: {
+    'astro:build:done': ({ dir }) => {
+      for (const page of FILE_PAGES) {
+        renameSync(new URL(`${page}/index.html`, dir), new URL(`${page}.html`, dir));
+        rmdirSync(new URL(`${page}/`, dir));
+      }
+    },
+  },
+};
+
 const lastmod = {
   '/': newest(content.meta.updated, newestPost),
+  '/about': content.about.updated,
   '/writing/': newestPost,
   '/projects/': content.projects.updated,
   '/now/': content.now.updated,
@@ -44,11 +68,15 @@ export default defineConfig({
   integrations: [
     sitemap({
       serialize(item) {
+        const url = new URL(item.url);
+        const page = url.pathname.replace(/^\/|\/$/g, '');
+        if (FILE_PAGES.includes(page)) item.url = `${url.origin}/${page}`;
         const date = lastmod[new URL(item.url).pathname];
         if (date) item.lastmod = new Date(`${date}T00:00:00Z`).toISOString();
         return item;
       },
     }),
+    filePages,
   ],
   // The whole site is one ~13 KB (3.4 KB gzipped) Tailwind sheet. Shipping it
   // as a <link> costs an extra round trip that blocks the first render; inlined

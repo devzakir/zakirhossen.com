@@ -74,6 +74,7 @@ people in Bangladesh.
 ## Pages
 
 - [Home](${meta.url}/): Who he is, what he builds, his writing, and where to follow him.
+- [About](${meta.url}/about): The author page. Who he is, every product he builds, his story and his channels. Every Lomeyo blog byline links here.
 - [Projects](${meta.url}/projects/): Every product he builds and runs solo, with his role, the stack and the facts.
 - [Now](${meta.url}/now/): Current focus — what has his attention today.
 - [Writing](${meta.url}/writing/): Notes from building software solo: MCP servers, AI coding agents and the APIs behind them.

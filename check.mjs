@@ -139,6 +139,7 @@ html.includes('<!--email_off-->')
 // carries the identity links, not just that a <script> tag exists.
 for (const [file, path] of [
   ['dist/index.html', '/'],
+  ['dist/about.html', '/about'],
   ['dist/now/index.html', '/now/'],
   ['dist/projects/index.html', '/projects/'],
 ]) {
@@ -168,6 +169,25 @@ for (const [file, path] of [
     ? ok(`${path} JSON-LD: Person.sameAs (${person.sameAs.length} profiles)`)
     : fail(`${path} JSON-LD: Person.sameAs too thin`);
 
+  // The fixed entity graph shared by every Lomeyo site (context
+  // lomeyo/seo-network.md): the Person's @id and url, and worksFor Lomeyo with
+  // name + url next to the @id. Every byline on every site links that url.
+  person?.['@id'] === `${SITE}/#person` && person?.url === `${SITE}/about`
+    ? ok(`${path} JSON-LD: Person @id + url = ${SITE}/about`)
+    : fail(`${path} JSON-LD: Person must have @id ${SITE}/#person and url ${SITE}/about, got ${person?.['@id']} ${person?.url}`);
+  const works = person?.worksFor;
+  works?.['@id'] === 'https://lomeyo.com/#organization' && works?.name && works?.url === 'https://lomeyo.com'
+    ? ok(`${path} JSON-LD: worksFor Lomeyo with name + url`)
+    : fail(`${path} JSON-LD: worksFor must be Lomeyo's @id with name and url`);
+  const SPEC_SAME_AS = [
+    'linkedin.com/in/devzakir', 'x.com/devzakir', 'github.com/devzakir',
+    'youtube.com/@devzakir', 'youtube.com/@devzakirbhai', 'facebook.com/devzakirbhai',
+  ];
+  const missingSameAs = SPEC_SAME_AS.filter((h) => !(person?.sameAs ?? []).some((u) => u.replace(/^https:\/\/(www\.)?/, '') === h));
+  missingSameAs.length === 0
+    ? ok(`${path} JSON-LD: sameAs has every spec profile`)
+    : fail(`${path} JSON-LD: sameAs missing ${missingSameAs.join(', ')}`);
+
   // Trailing slash everywhere — must match what the sitemap emits, or Google
   // sees the sitemap URL and the canonical as two different pages.
   const expected = `${SITE}${path}`;
@@ -176,6 +196,22 @@ for (const [file, path] of [
   page.includes(`rel="canonical" href="${expected}"`)
     ? ok(`${path} canonical`)
     : fail(`${path} canonical wrong — expected ${expected}`);
+}
+
+// /about is the author page every Lomeyo byline links to. It must be a file
+// page (about.html → 200 at /about, no trailing-slash redirect), carry a
+// ProfilePage for the Person, and link every product.
+{
+  existsSync('dist/about.html') && !existsSync('dist/about')
+    ? ok('/about built as about.html (served at /about, no redirect)')
+    : fail('/about must build to dist/about.html only — check FILE_PAGES in astro.config.mjs');
+  const page = existsSync('dist/about.html') ? readFileSync('dist/about.html', 'utf8') : '';
+  const graph = (() => { try { return JSON.parse(page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '')['@graph'] ?? []; } catch { return []; } })();
+  graph.some((n) => n['@type'] === 'ProfilePage' && n.mainEntity?.['@id'] === `${SITE}/#person` && n.url === `${SITE}/about`)
+    ? ok('/about JSON-LD: ProfilePage with mainEntity = the Person')
+    : fail('/about JSON-LD: no ProfilePage pointing at the Person');
+  page.match(/<h1[^>]*>About Zakir Hossen<\/h1>/) ? ok('/about <h1> names Zakir Hossen') : fail('/about <h1> lost the name');
+  html.includes('href="/about"') ? ok('homepage links /about') : fail('homepage does not link /about');
 }
 
 // Every sitemap URL carries a real <lastmod>. Without it Google has no signal
@@ -190,9 +226,9 @@ for (const [file, path] of [
 }
 
 // Every page must be reachable from every other page (internal linking).
-for (const f of ['dist/index.html', 'dist/now/index.html', 'dist/projects/index.html', 'dist/writing/index.html']) {
+for (const f of ['dist/index.html', 'dist/about.html', 'dist/now/index.html', 'dist/projects/index.html', 'dist/writing/index.html']) {
   const page = readFileSync(f, 'utf8');
-  const linked = ['href="/"', 'href="/now/"', 'href="/projects/"', 'href="/writing/"'].every((h) => page.includes(h));
+  const linked = ['href="/"', 'href="/about"', 'href="/now/"', 'href="/projects/"', 'href="/writing/"'].every((h) => page.includes(h));
   linked ? ok(`nav links: ${f}`) : fail(`nav links incomplete: ${f}`);
 }
 
@@ -241,6 +277,9 @@ for (const slug of articles) {
     post?.author?.name && post?.datePublished && post?.dateModified && post?.image?.url
       ? ok(`/writing/${slug}/ BlogPosting parses with author, dates and image`)
       : fail(`/writing/${slug}/ BlogPosting JSON-LD missing author/dates/image or does not parse`);
+    post?.author?.url === `${SITE}/about` && post?.publisher?.['@id'] === 'https://lomeyo.com/#organization' && post?.publisher?.name
+      ? ok(`/writing/${slug}/ byline schema: author url /about, publisher Lomeyo`)
+      : fail(`/writing/${slug}/ BlogPosting author.url must be ${SITE}/about and publisher Lomeyo, LLC`);
   }
 
   // Social card: the post's own image must exist and be the one advertised.
@@ -250,9 +289,9 @@ for (const slug of articles) {
   page.includes('property="og:type" content="article"') && page.includes('property="article:published_time"')
     ? ok(`/writing/${slug}/ og:type article + published_time`)
     : fail(`/writing/${slug}/ is not marked up as an article for social cards`);
-  page.includes('rel="author"')
-    ? ok(`/writing/${slug}/ visible author link`)
-    : fail(`/writing/${slug}/ byline has no rel=author link`);
+  page.includes('href="/about" rel="author"')
+    ? ok(`/writing/${slug}/ visible author link to /about`)
+    : fail(`/writing/${slug}/ byline must link /about with rel=author`);
 
   sitemap.includes(url)
     ? ok(`/writing/${slug}/ in sitemap`)
@@ -311,7 +350,7 @@ for (const slug of articles) {
 // post and every page, or AI tools reading it never learn the post exists.
 {
   const llms = existsSync('dist/llms.txt') ? readFileSync('dist/llms.txt', 'utf8') : '';
-  const want = ['/', '/projects/', '/now/', '/writing/', ...articles.map((a) => `/writing/${a}/`)];
+  const want = ['/', '/about', '/projects/', '/now/', '/writing/', ...articles.map((a) => `/writing/${a}/`)];
   const missing = want.filter((p) => !llms.includes(`(${SITE}${p})`));
   missing.length === 0 ? ok(`llms.txt lists all ${want.length} pages and posts`) : fail(`llms.txt missing: ${missing.join(', ')}`);
 }
@@ -380,6 +419,7 @@ for (const slug of articles) {
   walk('dist');
   const exists = (href) => {
     const path = href.split(/[?#]/)[0];
+    if (existsSync(`dist${path}.html`)) return true; // file pages, e.g. /about
     return existsSync(`dist${path}`) && (statSync(`dist${path}`).isFile() || existsSync(`dist${path}/index.html`));
   };
   const broken = [];

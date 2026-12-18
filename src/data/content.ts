@@ -62,8 +62,13 @@ export const content = {
   // Trailing slashes are deliberate: Astro builds directory-style output and
   // Cloudflare Pages 308-redirects "/now" → "/now/". Linking to the slashed
   // form keeps every internal link a single hop and matches the sitemap.
+  // /about has no trailing slash on purpose: it is the Person's `url` in every
+  // Lomeyo site's JSON-LD and the target of every blog byline, so it must
+  // answer 200 at exactly that address. astro.config.mjs builds it as
+  // about.html, which Cloudflare Pages serves at /about.
   nav: [
     { label: 'Home', href: '/' },
+    { label: 'About', href: '/about' },
     { label: 'Writing', href: '/writing/' },
     { label: 'Projects', href: '/projects/' },
     { label: 'Now', href: '/now/' },
@@ -286,6 +291,41 @@ export const content = {
       },
     ],
     accentBn: 'ধীরে, সৎভাবে, ধৈর্য ধরে — এটাই আমার পথ।',
+  },
+
+  // ---- /about -------------------------------------------------------------
+  // The author page. Every blog byline on every Lomeyo site links here, and it
+  // is the `url` of the Person node in the JSON-LD (spec: context
+  // lomeyo/seo-network.md, 2026-12-18). Products come from `projects`, the
+  // story from `story`, so no fact is typed twice.
+  about: {
+    meta: {
+      title: 'About Zakir Hossen, Founder of Lomeyo, LLC',
+      description:
+        'Zakir Hossen (devzakir) is a Bangladeshi software founder. He runs Lomeyo, LLC and builds JuggleHire, Schedule & Chill, AgencyCalm and RemoteCalm.',
+    },
+    // The page's <lastmod> in the sitemap. Bump it when this section changes.
+    updated: '2026-12-18',
+    heading: 'About Zakir Hossen',
+    lead:
+      "I'm Zakir Hossen, a software founder from Bangladesh. Online I go by devzakir. I started Lomeyo, LLC, and I build and run its products myself, with AI coding agents at my side every day.",
+    buildHeading: 'What I build',
+    buildIntro:
+      'Every product here is live, and I build and support each one myself. No team, no investors.',
+    storyHeading: 'My story',
+    writeHeading: 'What I write',
+    write:
+      'I write about building software alone: MCP servers, AI coding agents, and what broke on the way. The numbers are real, and so are the failures.',
+    findHeading: 'Where to find me',
+    // Each href is also in identity.sameAs.
+    channels: [
+      { label: 'LinkedIn', note: 'Founder journey and build updates, in English', href: 'https://www.linkedin.com/in/devzakir' },
+      { label: 'X', note: 'Daily build notes, in English', href: 'https://x.com/devzakir' },
+      { label: 'GitHub', note: 'Code', href: 'https://github.com/devzakir' },
+      { label: 'YouTube', note: 'Building software solo, in English', href: 'https://youtube.com/@devzakir' },
+      { label: 'YouTube', note: 'বাংলায় — জীবন ও কাজ', href: 'https://youtube.com/@devzakirbhai' },
+      { label: 'Facebook', note: 'বাংলায় — প্রতিদিনের গল্প', href: 'https://facebook.com/devzakirbhai' },
+    ],
   },
 
   footer: {

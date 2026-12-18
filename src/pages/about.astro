@@ -1,0 +1,98 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Footer from '../components/Footer.astro';
+import { content } from '../data/content';
+
+const { about, projects, story, meta } = content;
+const PERSON_ID = `${meta.url}/#person`;
+const url = `${meta.url}/about`;
+
+// The author page is the Person's own URL, so it is the ProfilePage for that
+// Person. The Person node itself is in the Layout graph on every page.
+const schema = [
+  {
+    '@type': 'ProfilePage',
+    '@id': `${url}#page`,
+    url,
+    name: about.meta.title,
+    description: about.meta.description,
+    mainEntity: { '@id': PERSON_ID },
+    isPartOf: { '@id': `${meta.url}/#website` },
+    dateModified: about.updated,
+    inLanguage: 'en',
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: meta.url },
+      { '@type': 'ListItem', position: 2, name: 'About', item: url },
+    ],
+  },
+];
+---
+<Layout title={about.meta.title} description={about.meta.description} path="/about" schema={schema}>
+  <main class="mx-auto max-w-2xl px-6 pt-14 pb-8">
+    <header class="text-center">
+      <picture>
+        <source type="image/webp" srcset="/zakir-96.webp 1x, /zakir-192.webp 2x, /zakir-288.webp 3x" />
+        <img src="/zakir.jpg" alt="Zakir Hossen" width="96" height="96" decoding="async"
+             class="mx-auto mb-6 h-24 w-24 rounded-full object-cover" />
+      </picture>
+      <h1 class="text-3xl font-bold sm:text-4xl" lang="en">{about.heading}</h1>
+    </header>
+
+    <p class="mt-6 text-lg leading-relaxed text-neutral-700 dark:text-neutral-300" lang="en">{about.lead}</p>
+    <p class="mt-3 text-sm text-neutral-500" lang="bn">{story.accentBn}</p>
+
+    <section class="mt-12" aria-labelledby="build-heading">
+      <h2 id="build-heading" class="mb-2 text-sm font-semibold uppercase tracking-wide text-neutral-500" lang="en">{about.buildHeading}</h2>
+      <p class="mb-5 text-neutral-600 dark:text-neutral-400" lang="en">{about.buildIntro}</p>
+      <ul class="space-y-3">
+        {projects.items.map((p) => (
+          <li>
+            <a href={p.href} target="_blank" rel="noopener"
+               class="group flex items-baseline justify-between gap-4 border-b border-neutral-200 py-3 transition-colors hover:border-accent dark:border-neutral-800">
+              <span class="font-medium transition-colors group-hover:text-accent" lang="en">{p.name}</span>
+              <span class="text-right text-sm text-neutral-500" lang="en">{p.category}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+      <p class="mt-4 text-sm text-neutral-600 dark:text-neutral-400" lang="en">
+        The company behind them is{' '}
+        <a href={projects.parent.href} target="_blank" rel="noopener" class="text-accent underline-offset-2 hover:underline">{projects.parent.name}</a>.{' '}
+        The role, the stack and the facts for each one are on the{' '}
+        <a href="/projects/" class="text-accent underline-offset-2 hover:underline">projects page</a>.
+      </p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="story-heading">
+      <h2 id="story-heading" class="mb-4 text-sm font-semibold uppercase tracking-wide text-neutral-500" lang="en">{about.storyHeading}</h2>
+      <p class="leading-relaxed text-neutral-700 dark:text-neutral-300" lang="en">{story.en}</p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="write-heading">
+      <h2 id="write-heading" class="mb-4 text-sm font-semibold uppercase tracking-wide text-neutral-500" lang="en">{about.writeHeading}</h2>
+      <p class="leading-relaxed text-neutral-700 dark:text-neutral-300" lang="en">{about.write}</p>
+      <p class="mt-3 text-sm" lang="en">
+        <a href="/writing/" class="text-accent underline-offset-2 hover:underline">Read the writing</a>
+        <span class="text-neutral-400"> · </span>
+        <a href="/now/" class="text-accent underline-offset-2 hover:underline">What I'm doing now</a>
+      </p>
+    </section>
+
+    <section class="mt-12" aria-labelledby="find-heading">
+      <h2 id="find-heading" class="mb-4 text-sm font-semibold uppercase tracking-wide text-neutral-500" lang="en">{about.findHeading}</h2>
+      <div class="space-y-1">
+        {about.channels.map((c) => (
+          <a href={c.href} target="_blank" rel="noopener me"
+             class="group flex items-baseline justify-between gap-4 border-b border-neutral-200 py-3 transition-colors hover:border-accent dark:border-neutral-800">
+            <span class="font-medium transition-colors group-hover:text-accent" lang="en">{c.label}</span>
+            <span class="text-right text-sm text-neutral-500">{c.note}</span>
+          </a>
+        ))}
+      </div>
+    </section>
+  </main>
+  <Footer />
+</Layout>

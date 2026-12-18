@@ -36,7 +36,11 @@ const {
 const canonical = new URL(path, meta.url).href;
 const ogImage = new URL(image, meta.url).href;
 
+// Fixed ids, the same on every Lomeyo site (context lomeyo/seo-network.md).
+// The Person's `url` is the author page: every blog byline on every Lomeyo
+// site links there.
 const PERSON_ID = `${meta.url}/#person`;
+const PERSON_URL = `${meta.url}/about`;
 const ORG_ID = 'https://lomeyo.com/#organization';
 const SITE_ID = `${meta.url}/#website`;
 
@@ -63,7 +67,7 @@ const graph = [
     '@id': PERSON_ID,
     name: identity.name,
     alternateName: identity.handle,
-    url: meta.url,
+    url: PERSON_URL,
     image: new URL('/zakir.jpg', meta.url).href,
     jobTitle: identity.jobTitle,
     description: meta.description,
@@ -76,13 +80,16 @@ const graph = [
       { '@type': 'Language', name: 'English' },
     ],
     knowsAbout: identity.knowsAbout,
-    worksFor: { '@id': ORG_ID },
+    // name + url next to the @id: a crawler reading only this page can still
+    // resolve the company without fetching lomeyo.com.
+    worksFor: { '@type': 'Organization', '@id': ORG_ID, name: 'Lomeyo', url: 'https://lomeyo.com' },
     sameAs: identity.sameAs,
   },
   {
     '@type': 'Organization',
     '@id': ORG_ID,
-    name: 'Lomeyo, LLC',
+    name: 'Lomeyo',
+    legalName: 'Lomeyo, LLC',
     url: 'https://lomeyo.com',
     founder: { '@id': PERSON_ID },
     employee: { '@id': PERSON_ID },
@@ -130,7 +137,7 @@ const jsonLd = { '@context': 'https://schema.org', '@graph': graph };
       <>
         <meta property="article:published_time" content={article.published} />
         <meta property="article:modified_time" content={article.modified} />
-        <meta property="article:author" content={meta.url + '/'} />
+        <meta property="article:author" content={PERSON_URL} />
         {article.tags.map((t) => <meta property="article:tag" content={t} />)}
       </>
     )}

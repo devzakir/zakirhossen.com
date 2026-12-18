@@ -49,8 +49,10 @@ const schema = [
     dateModified: modified,
     // Name and url inline as well as the @id: Google's Article guidelines ask
     // for an author it can resolve without following the graph.
-    author: { '@type': 'Person', '@id': PERSON_ID, name: identity.name, url: `${meta.url}/` },
-    publisher: { '@id': PERSON_ID },
+    author: { '@type': 'Person', '@id': PERSON_ID, name: identity.name, url: `${meta.url}/about` },
+    // Every post on every Lomeyo site names Lomeyo, LLC as publisher
+    // (context lomeyo/seo-network.md, "Bylines").
+    publisher: { '@type': 'Organization', '@id': 'https://lomeyo.com/#organization', name: 'Lomeyo, LLC', url: 'https://lomeyo.com' },
     inLanguage: 'en',
     wordCount,
     keywords: post.data.tags.join(', '),
@@ -112,7 +114,7 @@ const fmt = (d: Date) =>
           {post.data.updated && (
             <span> · updated <time datetime={modified}>{fmt(post.data.updated)}</time></span>
           )}
-          <span> · by <a href="/" rel="author" class="underline-offset-4 hover:text-accent hover:underline">{identity.name}</a></span>
+          <span> · by <a href="/about" rel="author" class="underline-offset-4 hover:text-accent hover:underline">{identity.name}</a></span>
         </p>
       </header>
 
