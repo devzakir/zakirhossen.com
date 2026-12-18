@@ -70,6 +70,7 @@ export const content = {
     { label: 'Home', href: '/' },
     { label: 'About', href: '/about' },
     { label: 'Writing', href: '/writing/' },
+    { label: 'Reviews', href: '/reviews/' },
     { label: 'Projects', href: '/projects/' },
     { label: 'Now', href: '/now/' },
   ],
@@ -348,7 +349,7 @@ export const content = {
     storyHeading: 'My story',
     writeHeading: 'What I write',
     write:
-      'I write about building software alone: MCP servers, AI coding agents, and what broke on the way. The numbers are real, and so are the failures.',
+      'I write about building software alone: MCP servers, AI coding agents, and what broke on the way. I also review software I use in real work, including my own. The numbers are real, and so are the failures.',
     findHeading: 'Where to find me',
     // Each href is also in identity.sameAs.
     channels: [
@@ -359,6 +360,37 @@ export const content = {
       { label: 'YouTube', note: 'বাংলায় — জীবন ও কাজ', href: 'https://youtube.com/@devzakirbhai' },
       { label: 'Facebook', note: 'বাংলায় — প্রতিদিনের গল্প', href: 'https://facebook.com/devzakirbhai' },
     ],
+  },
+
+  // ---- /reviews ------------------------------------------------------------
+  // Rules: context lomeyo/seo-network.md, "Reviews on zakirhossen.com"
+  // (Zakir 2026-12-18: "my own products + other popular and growing products,
+  // sometimes AppSumo products"). The per-review schema rules live in
+  // src/content.config.ts.
+  reviews: {
+    meta: {
+      title: 'Software Reviews by Zakir Hossen',
+      description:
+        'Honest reviews of software I use to run my business: products I built, tools I pay for, some AppSumo deals. My own numbers, the good and the bad.',
+    },
+    // The page's <lastmod> in the sitemap. Bump it when this section changes.
+    // A new review bumps it on its own (the newest review date wins).
+    updated: '2026-12-18',
+    heading: 'Reviews',
+    intro:
+      'Reviews of software I use to run my business: products I built, popular and growing tools I pay for, and sometimes an AppSumo deal I bought. Each review uses my own numbers, says what did not work, and says who should skip the tool.',
+    policyHeading: 'How I review',
+    policy: [
+      'I only review software I have used in real work, with my own numbers.',
+      'If I built the product, the first line says “I built this”, and there is no star rating. I cannot rate my own work fairly.',
+      'Nobody pays me for a review.',
+      'There are no affiliate links on this site today. If a link ever earns me money, the page says so next to the link.',
+    ],
+    emptyHeading: 'No reviews published yet',
+    empty:
+      'The first reviews are being written now, from my own usage data. Until they are out, my writing covers the tools I use and the products I build.',
+    ownLabel: 'I built this',
+    toolLabel: 'Tool I use',
   },
 
   // Every page's footer lists every live product (context

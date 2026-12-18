@@ -1,7 +1,7 @@
 import { defineConfig } from 'astro/config';
 import tailwindcss from '@tailwindcss/vite';
 import sitemap from '@astrojs/sitemap';
-import { readFileSync, readdirSync, renameSync, rmdirSync } from 'node:fs';
+import { existsSync, readFileSync, readdirSync, renameSync, rmdirSync } from 'node:fs';
 import { content } from './src/data/content.ts';
 
 /*
@@ -15,17 +15,21 @@ import { content } from './src/data/content.ts';
  * Posts: `updated` if set, else `date`, read from the Markdown frontmatter.
  * /writing/: the newest post. /: the newest of its own date and the newest post.
  */
-const postDates = Object.fromEntries(
-  readdirSync('./src/content/writing')
-    .filter((f) => f.endsWith('.md'))
-    .map((f) => {
-      const src = readFileSync(`./src/content/writing/${f}`, 'utf8');
-      const field = (name) => src.match(new RegExp(`^${name}:\\s*(\\S+)`, 'm'))?.[1];
-      if (field('draft') === 'true') return null;
-      return [f.replace(/\.md$/, ''), field('updated') ?? field('date')];
-    })
-    .filter(Boolean),
-);
+const datesIn = (dir) =>
+  Object.fromEntries(
+    (existsSync(dir) ? readdirSync(dir) : [])
+      .filter((f) => f.endsWith('.md'))
+      .map((f) => {
+        const src = readFileSync(`${dir}/${f}`, 'utf8');
+        const field = (name) => src.match(new RegExp(`^${name}:\\s*(\\S+)`, 'm'))?.[1];
+        if (field('draft') === 'true') return null;
+        return [f.replace(/\.md$/, ''), field('updated') ?? field('date')];
+      })
+      .filter(Boolean),
+  );
+const postDates = datesIn('./src/content/writing');
+// Draft reviews are skipped here, as everywhere: no page, no sitemap entry.
+const reviewDates = datesIn('./src/content/reviews');
 const newest = (...dates) => dates.filter(Boolean).sort().at(-1);
 const newestPost = newest(...Object.values(postDates));
 
@@ -58,7 +62,9 @@ const lastmod = {
   '/writing/': newestPost,
   '/projects/': content.projects.updated,
   '/now/': content.now.updated,
+  '/reviews/': newest(content.reviews.updated, ...Object.values(reviewDates)),
   ...Object.fromEntries(Object.entries(postDates).map(([slug, d]) => [`/writing/${slug}/`, d])),
+  ...Object.fromEntries(Object.entries(reviewDates).map(([slug, d]) => [`/reviews/${slug}/`, d])),
 };
 
 export default defineConfig({

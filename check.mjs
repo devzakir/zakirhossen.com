@@ -252,9 +252,9 @@ for (const [file, path] of [
 }
 
 // Every page must be reachable from every other page (internal linking).
-for (const f of ['dist/index.html', 'dist/about.html', 'dist/now/index.html', 'dist/projects/index.html', 'dist/writing/index.html']) {
+for (const f of ['dist/index.html', 'dist/about.html', 'dist/now/index.html', 'dist/projects/index.html', 'dist/writing/index.html', 'dist/reviews/index.html']) {
   const page = readFileSync(f, 'utf8');
-  const linked = ['href="/"', 'href="/about"', 'href="/now/"', 'href="/projects/"', 'href="/writing/"'].every((h) => page.includes(h));
+  const linked = ['href="/"', 'href="/about"', 'href="/now/"', 'href="/projects/"', 'href="/writing/"', 'href="/reviews/"'].every((h) => page.includes(h));
   linked ? ok(`nav links: ${f}`) : fail(`nav links incomplete: ${f}`);
 }
 
@@ -376,9 +376,119 @@ for (const slug of articles) {
 // post and every page, or AI tools reading it never learn the post exists.
 {
   const llms = existsSync('dist/llms.txt') ? readFileSync('dist/llms.txt', 'utf8') : '';
-  const want = ['/', '/about', '/projects/', '/now/', '/writing/', ...articles.map((a) => `/writing/${a}/`)];
+  const want = ['/', '/about', '/projects/', '/now/', '/writing/', '/reviews/', ...articles.map((a) => `/writing/${a}/`)];
   const missing = want.filter((p) => !llms.includes(`(${SITE}${p})`));
   missing.length === 0 ? ok(`llms.txt lists all ${want.length} pages and posts`) : fail(`llms.txt missing: ${missing.join(', ')}`);
+}
+
+/*
+ * Reviews (context lomeyo/seo-network.md, "Reviews on zakirhossen.com",
+ * Zakir 2026-12-18).
+ *
+ * - A draft is not built, not in the sitemap, not on /reviews/ and not in
+ *   llms.txt. Reviews speak in Zakir's name and wait for his go.
+ * - Own product: first line "I built this", Article JSON-LD only, no Review
+ *   node and no rating anywhere.
+ * - Third-party tool: Review JSON-LD with itemReviewed = SoftwareApplication.
+ * - Every review shows the disclosure line and the review policy block, and
+ *   links at most one sibling Lomeyo site inside the article.
+ */
+{
+  existsSync('dist/reviews/index.html') ? ok('/reviews/ built') : fail('dist/reviews/index.html missing');
+  const index = existsSync('dist/reviews/index.html') ? readFileSync('dist/reviews/index.html', 'utf8') : '';
+  const llms = existsSync('dist/llms.txt') ? readFileSync('dist/llms.txt', 'utf8') : '';
+  sitemap.includes(`<loc>${SITE}/reviews/</loc>`) ? ok('/reviews/ in sitemap') : fail('/reviews/ not in sitemap');
+  index.includes(`rel="canonical" href="${SITE}/reviews/"`) ? ok('/reviews/ canonical') : fail('/reviews/ canonical wrong');
+  index.includes('data-review-policy') ? ok('/reviews/ shows the review policy (disclosure)') : fail('/reviews/ lost the review policy block');
+  html.includes('href="/reviews/"') ? ok('homepage links /reviews/') : fail('homepage does not link /reviews/');
+
+  const field = (src, name) => src.match(new RegExp(`^${name}:\\s*(\\S+)`, 'm'))?.[1];
+  const sources = (existsSync('src/content/reviews') ? readdirSync('src/content/reviews') : [])
+    .filter((f) => f.endsWith('.md'))
+    .map((f) => {
+      const src = readFileSync(`src/content/reviews/${f}`, 'utf8');
+      return { slug: f.replace(/\.md$/, ''), draft: field(src, 'draft') === 'true', kind: field(src, 'kind') };
+    });
+  const built = existsSync('dist/reviews')
+    ? readdirSync('dist/reviews', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
+    : [];
+
+  const published = sources.filter((r) => !r.draft);
+  if (published.length === 0) {
+    index.includes('data-reviews-empty') || index.includes('href="/writing/')
+      ? ok('/reviews/ has an empty state or lists tool-review posts')
+      : fail('/reviews/ has nothing to show and no empty state');
+  }
+
+  for (const r of sources.filter((x) => x.draft)) {
+    const path = `/reviews/${r.slug}/`;
+    const leaks = [
+      built.includes(r.slug) && 'built',
+      sitemap.includes(`${SITE}${path}`) && 'sitemap',
+      index.includes(path) && '/reviews/ index',
+      llms.includes(path) && 'llms.txt',
+    ].filter(Boolean);
+    leaks.length === 0 ? ok(`draft ${r.slug} stays private`) : fail(`draft ${r.slug} leaked into: ${leaks.join(', ')}`);
+  }
+
+  for (const r of published) {
+    const path = `/reviews/${r.slug}/`;
+    const file = `dist/reviews/${r.slug}/index.html`;
+    if (!existsSync(file)) { fail(`${path} not built`); continue; }
+    const page = readFileSync(file, 'utf8');
+    page.includes(`rel="canonical" href="${SITE}${path}"`) ? ok(`${path} canonical`) : fail(`${path} canonical wrong`);
+    sitemap.includes(`<loc>${SITE}${path}</loc>`) ? ok(`${path} in sitemap`) : fail(`${path} not in sitemap`);
+    index.includes(`href="${path}"`) ? ok(`${path} linked from /reviews/`) : fail(`${path} is orphaned — /reviews/ does not link it`);
+    llms.includes(`(${SITE}${path})`) ? ok(`${path} in llms.txt`) : fail(`${path} missing from llms.txt`);
+    page.includes('data-review-policy') ? ok(`${path} shows the review policy`) : fail(`${path} lost the review policy block`);
+    page.includes('href="/about" rel="author"') ? ok(`${path} byline links /about`) : fail(`${path} byline must link /about`);
+
+    const ld = page.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '';
+    let graph = [];
+    try { graph = JSON.parse(ld)['@graph'] ?? []; } catch (e) { fail(`${path} JSON-LD does not parse: ${e.message}`); }
+    const article = page.match(/<article>([\s\S]*?)<\/article>/)?.[1] ?? '';
+    const firstLine = (article.split('</header>')[1] ?? '').match(/<p[^>]*>([\s\S]*?)<\/p>/)?.[1].replace(/<[^>]+>/g, '').trim() ?? '';
+
+    if (r.kind === 'own') {
+      firstLine.startsWith('I built this')
+        ? ok(`${path} (own) first line says "I built this"`)
+        : fail(`${path} (own) first line must start with "I built this", got: ${firstLine.slice(0, 40)}`);
+      const art = graph.find((n) => n['@type'] === 'Article');
+      art?.author?.url === `${SITE}/about` && art?.publisher?.['@id'] === 'https://lomeyo.com/#organization'
+        ? ok(`${path} (own) Article with author /about and publisher Lomeyo`)
+        : fail(`${path} (own) needs an Article with author url /about and publisher Lomeyo`);
+      !graph.some((n) => n['@type'] === 'Review') && !/reviewRating|aggregateRating/.test(ld)
+        ? ok(`${path} (own) no Review node and no rating`)
+        : fail(`${path} (own) must not carry Review, reviewRating or aggregateRating`);
+    } else {
+      const rev = graph.find((n) => n['@type'] === 'Review');
+      rev?.itemReviewed?.['@type'] === 'SoftwareApplication' && rev.itemReviewed.name && rev.author?.name && rev.author?.url === `${SITE}/about`
+        ? ok(`${path} (third-party) Review of a SoftwareApplication by the Person`)
+        : fail(`${path} (third-party) needs Review with itemReviewed SoftwareApplication and author url /about`);
+      page.includes('data-disclosure="third-party"') ? ok(`${path} (third-party) disclosure shown`) : fail(`${path} (third-party) missing its disclosure line`);
+    }
+
+    const sibling = (article.match(/href="https:\/\/(?:www\.)?(?:jugglehire|schedulenchill|lomeyo|lomeyolabs|agencycalm|remotecalm)\.com[^"]*"/g) || []).length;
+    sibling <= 1 ? ok(`${path} ${sibling} cross-site link(s)`) : fail(`${path} has ${sibling} cross-site links, max 1`);
+    // A paid link must say so: rel="sponsored" on every link the page marks as one.
+    /\(sponsored link\)/.test(page) && !/rel="sponsored/.test(page)
+      ? fail(`${path} shows a sponsored link without rel="sponsored"`)
+      : ok(`${path} sponsored links (if any) carry rel="sponsored"`);
+  }
+}
+
+// No page on the site may claim an aggregate rating: we cannot prove one.
+{
+  const hits = [];
+  const walk = (dir) => {
+    for (const e of readdirSync(dir, { withFileTypes: true })) {
+      const p = `${dir}/${e.name}`;
+      if (e.isDirectory()) walk(p);
+      else if (p.endsWith('.html') && readFileSync(p, 'utf8').includes('aggregateRating')) hits.push(p);
+    }
+  };
+  walk('dist');
+  hits.length === 0 ? ok('no aggregateRating anywhere') : fail(`aggregateRating in: ${hits.join(', ')}`);
 }
 
 // Every post links every other post ("More writing"), so a crawler that lands

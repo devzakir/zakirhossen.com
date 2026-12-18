@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import { content } from '../data/content';
 import { getPosts } from '../lib/writing';
+import { getReviews } from '../lib/reviews';
 
 /**
  * /llms.txt (llmstxt.org): a plain-text map of the site for AI tools.
@@ -10,7 +11,7 @@ import { getPosts } from '../lib/writing';
  * public/, and it fell behind the day /writing/ launched: none of the posts
  * were in it.
  */
-const { meta, identity, projects } = content;
+const { meta, identity, projects, reviews: reviewsPage } = content;
 
 // Order matters: '@devzakirbhai' must be tested before its prefix '@devzakir'.
 const PROFILE_LABELS: Record<string, string> = {
@@ -31,6 +32,8 @@ const label = (url: string) =>
 
 export const GET: APIRoute = async () => {
   const posts = await getPosts();
+  // Published only: drafts wait for Zakir's go and never appear here.
+  const reviews = await getReviews();
 
   const text = `# ${identity.name}
 
@@ -79,12 +82,17 @@ people in Bangladesh.
 - [Now](${meta.url}/now/): Current focus — what has his attention today.
 - [Writing](${meta.url}/writing/): Notes from building software solo: MCP servers, AI coding agents and the APIs behind them.
 - [Writing RSS feed](${meta.url}/writing/rss.xml): Every post with its full text.
+- [Reviews](${meta.url}/reviews/): ${reviewsPage.meta.description}
 
 ## Writing
 
 ${posts.map((p) => `- [${p.data.title}](${meta.url}/writing/${p.id}/): ${p.data.description}`).join('\n')}
 
-## Products
+${reviews.length > 0 ? `## Reviews
+
+${reviews.map((r) => `- [${r.data.title}](${meta.url}/reviews/${r.id}/): ${r.data.kind === 'own' ? 'His own product. ' : ''}${r.data.description}`).join('\n')}
+
+` : ''}## Products
 
 ${projects.items
   .map((p) => {

@@ -46,4 +46,70 @@ const writing = defineCollection({
   }),
 });
 
-export const collections = { writing };
+/**
+ * The reviews collection (/reviews/). Rules from context lomeyo/seo-network.md,
+ * "Reviews on zakirhossen.com", decided by Zakir 2026-12-18:
+ *
+ * - kind `own`: a product Zakir built. The page opens with "I built this",
+ *   the JSON-LD is an Article only, and there is never a star rating: Google
+ *   ignores self-serving review stars, and a maker cannot rate his own work.
+ * - kind `third-party`: a tool he really used. `Review` JSON-LD with
+ *   `itemReviewed` = SoftwareApplication. It must say how he got the tool.
+ * - Affiliate links only with a visible disclosure and rel="sponsored".
+ * - A review speaks in Zakir's name, so every new one starts as `draft: true`
+ *   and goes live only after his go. Drafts are not built, not in the sitemap,
+ *   not on the index and not in llms.txt (check.mjs asserts all four).
+ */
+const reviews = defineCollection({
+  loader: glob({ base: './src/content/reviews', pattern: '**/*.md' }),
+  schema: z
+    .object({
+      /** The on-page H1. */
+      title: z.string(),
+      /** The <title> tag when `title` is over 60 characters. */
+      metaTitle: z.string().max(60).optional(),
+      description: z.string().max(155),
+      date: z.coerce.date(),
+      updated: z.coerce.date().optional(),
+      kind: z.enum(['own', 'third-party']),
+      product: z.object({
+        name: z.string(),
+        /** Product homepage, no trailing slash. */
+        url: z.string().url(),
+        /** Shown on the page, e.g. "LinkedIn outreach". */
+        category: z.string(),
+        /** schema.org applicationCategory. */
+        applicationCategory: z.string().default('BusinessApplication'),
+        operatingSystem: z.string().default('Web'),
+      }),
+      /** The short answer, shown in the product box at the top. */
+      verdict: z.string(),
+      /** Third-party only: how Zakir got the tool and what he paid. */
+      howIGotIt: z.string().optional(),
+      /** Third-party only, 1–5. Zakir's own call; leave out until he sets it. */
+      rating: z.number().min(1).max(5).optional(),
+      /** True only if the page carries a paid link (rel="sponsored"). */
+      affiliate: z.boolean().default(false),
+      /** Search term the review is written for, if any. */
+      keyword: z.string().optional(),
+      /**
+       * Where every claim comes from (context repo paths). Never rendered:
+       * it is for the person who checks the review before it goes live.
+       */
+      sources: z.array(z.string()).default([]),
+      draft: z.boolean().default(false),
+    })
+    .superRefine((d, ctx) => {
+      if (d.kind === 'own' && d.rating !== undefined) {
+        ctx.addIssue({ code: 'custom', path: ['rating'], message: 'own products never get a rating' });
+      }
+      if (d.kind === 'own' && d.affiliate) {
+        ctx.addIssue({ code: 'custom', path: ['affiliate'], message: 'own products have no affiliate link' });
+      }
+      if (d.kind === 'third-party' && !d.howIGotIt) {
+        ctx.addIssue({ code: 'custom', path: ['howIGotIt'], message: 'third-party reviews must say how the tool was bought or used' });
+      }
+    }),
+});
+
+export const collections = { writing, reviews };

@@ -1,0 +1,90 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import Footer from '../../components/Footer.astro';
+import ReviewPolicy from '../../components/ReviewPolicy.astro';
+import { content } from '../../data/content';
+import { getReviewList } from '../../lib/reviews';
+
+const { reviews, meta } = content;
+const PERSON_ID = `${meta.url}/#person`;
+const url = `${meta.url}/reviews/`;
+
+const items = await getReviewList();
+
+const schema = [
+  {
+    '@type': 'CollectionPage',
+    '@id': `${url}#page`,
+    url,
+    name: reviews.meta.title,
+    description: reviews.meta.description,
+    about: { '@id': PERSON_ID },
+    inLanguage: 'en',
+    ...(items.length > 0
+      ? {
+          mainEntity: {
+            '@type': 'ItemList',
+            itemListElement: items.map((r, i) => ({
+              '@type': 'ListItem',
+              position: i + 1,
+              url: `${meta.url}${r.href}`,
+              name: r.title,
+            })),
+          },
+        }
+      : {}),
+  },
+  {
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: meta.url },
+      { '@type': 'ListItem', position: 2, name: reviews.heading, item: url },
+    ],
+  },
+];
+
+const fmt = (d: Date) =>
+  d.toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric', timeZone: 'UTC' });
+---
+<Layout title={reviews.meta.title} description={reviews.meta.description} path="/reviews/" schema={schema}>
+  <main class="mx-auto max-w-2xl px-6 py-16">
+    <header class="mb-10">
+      <h1 class="text-3xl font-semibold tracking-tight" lang="en">{reviews.heading}</h1>
+      <p class="mt-4 text-neutral-600 dark:text-neutral-400" lang="en">{reviews.intro}</p>
+    </header>
+
+    {items.length === 0 ? (
+      <section class="rounded-xl border border-dashed border-neutral-300 p-6 dark:border-neutral-700" aria-labelledby="empty-heading" data-reviews-empty>
+        <h2 id="empty-heading" class="font-semibold" lang="en">{reviews.emptyHeading}</h2>
+        <p class="mt-2 text-neutral-600 dark:text-neutral-400" lang="en">{reviews.empty}</p>
+        <p class="mt-4 text-sm" lang="en">
+          <a href="/writing/" class="text-accent underline-offset-2 hover:underline">Read the writing</a>
+          <span class="text-neutral-400"> · </span>
+          <a href="/projects/" class="text-accent underline-offset-2 hover:underline">See the products I build</a>
+        </p>
+      </section>
+    ) : (
+      <ul class="space-y-10">
+        {items.map((r) => (
+          <li>
+            <article>
+              <a href={r.href} class="group block">
+                <h2 class="text-xl font-semibold tracking-tight transition-colors group-hover:text-accent">{r.title}</h2>
+                <p class="mt-2 text-neutral-600 dark:text-neutral-400">{r.description}</p>
+              </a>
+              <p class="mt-3 text-sm text-neutral-500">
+                <time datetime={r.date.toISOString().slice(0, 10)}>{fmt(r.date)}</time>
+                <span> · {r.own ? reviews.ownLabel : reviews.toolLabel}</span>
+              </p>
+            </article>
+          </li>
+        ))}
+      </ul>
+    )}
+
+    <div class="mt-14">
+      <ReviewPolicy />
+    </div>
+  </main>
+  <Footer />
+</Layout>

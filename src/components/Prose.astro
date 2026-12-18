@@ -1,0 +1,79 @@
+---
+/** Long-form body text: posts and reviews. Carries its own typography. */
+---
+<div class="prose-zakir">
+  <slot />
+</div>
+
+<style is:global>
+  /* Article typography. Shipped only on pages that render <Prose> (posts and
+     reviews), so the rest of the site keeps its hand-tuned spacing. */
+  .prose-zakir { line-height: 1.75; }
+  .prose-zakir > * + * { margin-top: 1.25rem; }
+  .prose-zakir h2 {
+    margin-top: 2.75rem;
+    font-size: 1.375rem;
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    scroll-margin-top: 2rem;
+  }
+  .prose-zakir h3 {
+    margin-top: 2rem;
+    font-size: 1.075rem;
+    font-weight: 600;
+  }
+  .prose-zakir p, .prose-zakir li { color: rgb(64 64 64); }
+  .dark .prose-zakir p, .dark .prose-zakir li { color: rgb(212 212 212); }
+  .prose-zakir a { text-decoration: underline; text-underline-offset: 4px; }
+  .prose-zakir a:hover { color: var(--color-accent, #2563eb); }
+  .prose-zakir ul, .prose-zakir ol { padding-left: 1.25rem; }
+  .prose-zakir ul { list-style: disc; }
+  .prose-zakir ol { list-style: decimal; }
+  .prose-zakir li + li { margin-top: 0.5rem; }
+  .prose-zakir code {
+    border-radius: 0.25rem;
+    background: rgb(245 245 245);
+    padding: 0.125rem 0.3rem;
+    font-size: 0.875em;
+  }
+  .dark .prose-zakir code { background: rgb(38 38 38); }
+  .prose-zakir pre {
+    overflow-x: auto;
+    border-radius: 0.5rem;
+    background: rgb(23 23 23);
+    padding: 1rem;
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .prose-zakir pre code { background: transparent; padding: 0; color: rgb(237 237 237); }
+  .prose-zakir blockquote {
+    border-left: 3px solid rgb(212 212 212);
+    padding-left: 1rem;
+    font-style: italic;
+    color: rgb(115 115 115);
+  }
+  /* Wide tables must scroll inside themselves, never the page. */
+  .prose-zakir table {
+    display: block;
+    overflow-x: auto;
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9rem;
+  }
+  .prose-zakir th, .prose-zakir td {
+    border-bottom: 1px solid rgb(229 229 229);
+    padding: 0.5rem 0.75rem;
+    text-align: left;
+    vertical-align: top;
+  }
+  .dark .prose-zakir th, .dark .prose-zakir td {
+    border-color: rgb(64 64 64);
+  }
+  .prose-zakir th { font-weight: 600; }
+  .prose-zakir hr {
+    margin-top: 2.5rem;
+    border: 0;
+    border-top: 1px solid rgb(229 229 229);
+  }
+  .dark .prose-zakir hr { border-color: rgb(64 64 64); }
+</style>

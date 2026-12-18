@@ -1,0 +1,12 @@
+---
+import { content } from '../data/content';
+const { reviews } = content;
+---
+{/* The visible disclosure for the whole reviews section. check.mjs looks for
+    data-review-policy on /reviews/ and on every review page. */}
+<section class="rounded-xl border border-neutral-200 p-5 text-sm dark:border-neutral-800" aria-labelledby="review-policy" data-review-policy>
+  <h2 id="review-policy" class="font-semibold" lang="en">{reviews.policyHeading}</h2>
+  <ul class="mt-3 list-disc space-y-1 pl-5 text-neutral-600 dark:text-neutral-400" lang="en">
+    {reviews.policy.map((line) => <li>{line}</li>)}
+  </ul>
+</section>
