@@ -4,8 +4,10 @@ const { nav } = content;
 // Trailing slash is normalised so "/now" and "/now/" both mark as current.
 const here = Astro.url.pathname.replace(/\/+$/, '') || '/';
 ---
-<nav class="mx-auto max-w-2xl px-6 pt-8" aria-label="Primary">
-  <ul class="flex flex-wrap justify-center gap-x-6 gap-y-2 text-sm">
+<!-- px-14 on phones keeps the wrapped links clear of the fixed theme toggle
+     (top-right, 36 px wide); from sm up one row fits between the margins. -->
+<nav class="mx-auto max-w-2xl px-14 pt-8 sm:px-6" aria-label="Primary">
+  <ul class="flex flex-wrap justify-center gap-x-4 gap-y-2 text-sm sm:gap-x-6">
     {nav.map((item) => {
       const current = here === item.href.replace(/\/+$/, '');
       return (
