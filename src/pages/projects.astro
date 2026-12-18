@@ -4,8 +4,13 @@ import Footer from '../components/Footer.astro';
 import { content } from '../data/content';
 import { getPosts } from '../lib/writing';
 
-const { projects, meta } = content;
+const { projects, meta, identity } = content;
 const PERSON_ID = `${meta.url}/#person`;
+
+// The spec's product node (context lomeyo/seo-network.md): publisher = Lomeyo,
+// author = Zakir, each with name + url next to the @id, the same on every site.
+const LOMEYO = { '@type': 'Organization', '@id': 'https://lomeyo.com/#organization', name: 'Lomeyo, LLC', url: 'https://lomeyo.com' };
+const AUTHOR = { '@type': 'Person', '@id': PERSON_ID, name: identity.name, url: `${meta.url}/about` };
 
 // Posts about how the products are built. Linking them from here gives each
 // one a link from a page Google has already indexed.
@@ -35,10 +40,10 @@ const schema = [
           applicationCategory: 'BusinessApplication',
           operatingSystem: 'Web',
           description: p.descEn,
-          author: { '@id': PERSON_ID },
-          // The product's own Organization node (declared in the Layout graph
-          // and on the product site), which in turn belongs to Lomeyo, LLC.
-          publisher: { '@id': `${p.href}/#organization` },
+          author: AUTHOR,
+          // Lomeyo products are published by Lomeyo, LLC. Sohoj Biye is not a
+          // Lomeyo product, so it keeps its own Organization node.
+          publisher: 'independent' in p ? { '@id': `${p.href}/#organization` } : LOMEYO,
         },
       })),
     },

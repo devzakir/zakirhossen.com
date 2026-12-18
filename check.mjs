@@ -49,6 +49,9 @@ html.includes('>I go by devzakir') ? ok('home shows the devzakir handle as text'
 for (const h of [
   'jugglehire.com',
   'schedulenchill.com',
+  'lomeyolabs.com',
+  'agencycalm.com',
+  'remotecalm.com',
   'lomeyo.com',
   'linkedin.com/in/devzakir',
   '@devzakirbhai',
@@ -196,6 +199,29 @@ for (const [file, path] of [
   page.includes(`rel="canonical" href="${expected}"`)
     ? ok(`${path} canonical`)
     : fail(`${path} canonical wrong — expected ${expected}`);
+}
+
+// Every live product is in the footer of every page, and on /projects/
+// (context lomeyo/seo-network.md: zakirhossen.com lists every live product).
+{
+  const LIVE = ['jugglehire.com', 'schedulenchill.com', 'lomeyolabs.com', 'agencycalm.com', 'remotecalm.com', 'lomeyo.com'];
+  const pages = ['dist/index.html', 'dist/about.html', 'dist/projects/index.html', 'dist/now/index.html', 'dist/writing/index.html'];
+  for (const f of pages) {
+    const page = readFileSync(f, 'utf8');
+    const footer = page.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? '';
+    const missing = LIVE.filter((h) => !footer.includes(`href="https://${h}"`));
+    missing.length === 0 ? ok(`${f} footer lists every live product`) : fail(`${f} footer missing: ${missing.join(', ')}`);
+  }
+  const projectsPage = readFileSync('dist/projects/index.html', 'utf8');
+  const main = projectsPage.match(/<main[\s\S]*?<\/main>/)?.[0] ?? '';
+  const missing = LIVE.filter((h) => !main.includes(`href="https://${h}"`));
+  missing.length === 0 ? ok('/projects/ lists every live product') : fail(`/projects/ missing: ${missing.join(', ')}`);
+  const graph = (() => { try { return JSON.parse(projectsPage.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1] ?? '')['@graph'] ?? []; } catch { return []; } })();
+  const apps = graph.find((n) => n['@type'] === 'CollectionPage')?.mainEntity?.itemListElement?.map((e) => e.item) ?? [];
+  const lomeyoApps = apps.filter((a) => LIVE.some((h) => a.url === `https://${h}`));
+  lomeyoApps.length === 5 && lomeyoApps.every((a) => a.publisher?.['@id'] === 'https://lomeyo.com/#organization' && a.publisher?.name && a.author?.url === `${SITE}/about`)
+    ? ok('/projects/ JSON-LD: 5 Lomeyo products, publisher Lomeyo + author /about')
+    : fail('/projects/ JSON-LD: every Lomeyo SoftwareApplication needs publisher Lomeyo (name + url) and author url /about');
 }
 
 // /about is the author page every Lomeyo byline links to. It must be a file

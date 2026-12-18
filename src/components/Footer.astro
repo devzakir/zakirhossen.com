@@ -1,9 +1,27 @@
 ---
 import { content } from '../data/content';
-const { footer } = content;
+const { footer, projects } = content;
 const year = new Date().getFullYear();
+
+// Every live Lomeyo product, then the company (lomeyo.com). Sohoj Biye is
+// `independent` (not a Lomeyo product), so it stays on /projects/ only.
+const products = [
+  ...projects.items
+    .filter((p) => !('independent' in p))
+    .map((p) => ({ name: p.name, href: p.href, note: 'footerNote' in p ? p.footerNote : '' })),
+  { name: footer.companyLabel, href: projects.parent.href, note: '' },
+];
 ---
 <footer class="mx-auto max-w-2xl px-6 py-16 text-center text-sm text-neutral-500">
+  <nav aria-label="Products" class="mb-6" lang="en">
+    <span class="font-medium text-neutral-600 dark:text-neutral-400">{footer.productsLabel}:</span>{' '}
+    {products.map((p, i) => (
+      <>
+        {i > 0 && <span aria-hidden="true"> · </span>}
+        <a href={p.href} target="_blank" rel="noopener" class="transition-colors hover:text-accent">{p.name}</a>{p.note && ` (${p.note})`}
+      </>
+    ))}
+  </nav>
   {/* The <!--email_off--> markers are Cloudflare's opt-out for Email Address
       Obfuscation. Left on, the edge rewrites this link into an encoded span and
       appends /cdn-cgi/.../email-decode.min.js to every page — a request on the

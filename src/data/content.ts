@@ -108,6 +108,8 @@ export const content = {
       href: 'https://lomeyo.com',
     },
     also: [
+      { name: 'AgencyCalm', href: 'https://agencycalm.com' },
+      { name: 'RemoteCalm', href: 'https://remotecalm.com' },
       { name: 'LomeyoLabs', href: 'https://lomeyolabs.com' },
       { name: 'Sohoj Biye', href: 'https://sohojbiyebd.com' },
     ],
@@ -150,14 +152,16 @@ export const content = {
     meta: {
       title: 'Projects by Zakir Hossen: JuggleHire, Schedule & Chill',
       description:
-        'Software I build and run alone: JuggleHire, Schedule & Chill and LomeyoLabs under Lomeyo, LLC, plus Sohoj Biye, a free Bangla biodata maker.',
+        'Software I build and run alone under Lomeyo, LLC: JuggleHire, Schedule & Chill, LomeyoLabs, AgencyCalm and RemoteCalm, plus Sohoj Biye.',
     },
     // The page's <lastmod> in the sitemap. Bump it when this section changes.
-    updated: '2026-11-19',
+    updated: '2026-12-18',
     heading: 'Projects',
     // Every fact below comes from the product's own facts file in the shared
-    // context repo (jugglehire.md, snchill.md, lomeyo.md) or from
-    // the live product site. No prices here: they change, and they belong on
+    // context repo (jugglehire.md, snchill.md, lomeyo.md,
+    // agencycalm/marketing/facts.md, remotecalm/README.md) or from the live
+    // product site. Order follows the live-products list in
+    // lomeyo/seo-network.md; the footer lists the Lomeyo ones in this order. No prices here: they change, and they belong on
     // the product sites.
     intro:
       'Everything here is built, shipped and supported by me. No team, no funding, no outside investors. Each one is live in production, and I write about what works and what does not as I go.',
@@ -183,7 +187,7 @@ export const content = {
         category: 'Social media scheduling',
         status: 'Live — free',
         descEn:
-          'A free social media scheduler your AI tools can post through. Write a post, add media, then schedule it or publish it now, from the dashboard or from Claude, Cursor or any other MCP client. LinkedIn, YouTube, Bluesky and Mastodon are live.',
+          'A free social media scheduler your AI tools can post through. Write a post, add media, then schedule it or publish it now, from the dashboard or from Claude, Cursor or any other MCP client. LinkedIn, YouTube, TikTok, Bluesky and Mastodon are live.',
         role: 'Founder. I built it and run it alone.',
         stack: 'Laravel 13, PHP 8.4, Inertia and React 19, Mantine UI, Tailwind CSS v4.',
         facts: [
@@ -202,6 +206,35 @@ export const content = {
         role: 'Founder.',
         stack: '',
         facts: ['40+ products and 1,300+ sales on Envato\'s CodeCanyon marketplace.'],
+      },
+      {
+        name: 'AgencyCalm',
+        href: 'https://agencycalm.com',
+        category: 'Invoicing & client portal for agencies',
+        status: 'Live — free plan',
+        descEn:
+          'Helps owners of small web, design and marketing agencies get paid without chasing clients. It writes a polite reminder for every late invoice, and the owner reads it and taps Send. Proposals, projects, time and invoices live in one place, and each client sees it all in one private portal.',
+        role: 'Founder. I built it and run it alone. The full release went live in December 2026.',
+        stack: 'Laravel, Inertia and React with TypeScript, Tailwind CSS. Hosted on Hetzner.',
+        facts: [
+          'The AI writes only the kind words in a reminder. The amount, invoice number, due date and days late come from the invoice itself.',
+          'No reminder reaches a client until the owner taps Send, or turns on Autopilot for that client.',
+        ],
+      },
+      {
+        name: 'RemoteCalm',
+        href: 'https://remotecalm.com',
+        category: 'Time tracking software',
+        status: 'Early access',
+        // Shown next to the name in the footer.
+        footerNote: 'early access',
+        descEn:
+          'Time tracking for staffing and outsourcing firms that bill clients by the hour. Workers track time in a Mac and Windows app. Autopilot checks the hours, pays the workers and sends each client an invoice with proof.',
+        role: 'Founder. I built it and run it alone. The web app opened for early access on 13 December 2026.',
+        stack: 'TypeScript on Cloudflare Workers, with Durable Objects and D1. The desktop app is Tauri 2 with a Rust core.',
+        facts: [
+          'Early access: the web app is live on a free plan. The Mac and Windows app is not released yet, and payouts and paid plans are off for now.',
+        ],
       },
       {
         // Not a Lomeyo, LLC product: `independent` keeps the parentOrganization
@@ -225,10 +258,10 @@ export const content = {
       name: 'Lomeyo, LLC',
       href: 'https://lomeyo.com',
       descEn:
-        'The US company (a Delaware LLC) behind JuggleHire, Schedule & Chill and LomeyoLabs, run from Bangladesh. 100% bootstrapped: no funding, no co-founder, no shortcuts.',
+        'The US company (a Delaware LLC) behind JuggleHire, Schedule & Chill, LomeyoLabs, AgencyCalm and RemoteCalm, run from Bangladesh. 100% bootstrapped: no funding, no co-founder, no shortcuts.',
     },
     howIBuild:
-      'Both SaaS products run on the same stack, Laravel with Inertia and React, and I build them with AI coding agents every day. Both have MCP servers. What I learn doing that ends up in the writing:',
+      'JuggleHire and Schedule & Chill run on the same stack, Laravel with Inertia and React, and both have MCP servers. I build every product with AI coding agents every day. What I learn doing that ends up in the writing:',
   },
 
   // ---- /now ---------------------------------------------------------------
@@ -328,8 +361,13 @@ export const content = {
     ],
   },
 
+  // Every page's footer lists every live product (context
+  // lomeyo/seo-network.md, "Footers"). The list is built in Footer.astro from
+  // `projects`: each Lomeyo product, then the company itself.
   footer: {
     email: 'zakir@lomeyo.com',
+    productsLabel: 'Products',
+    companyLabel: 'Lomeyo',
   },
 } as const;
 
