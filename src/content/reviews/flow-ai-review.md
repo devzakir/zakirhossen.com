@@ -1,12 +1,8 @@
 ---
-# DRAFT — waits for Zakir's go. Not built, not in the sitemap, not on /reviews/.
-# To publish: read every number against `sources`, decide on `rating` (1–5, or
-# leave it out), set draft: false and the date to the publish day, then build,
-# check, deploy and run IndexNow.
 title: "Flow AI Review: 621 LinkedIn Invites From Two Real Campaigns"
 metaTitle: "Flow AI Review: 621 LinkedIn Invites, Real Numbers"
 description: "I bought Flow on AppSumo for $149 and ran two LinkedIn outreach campaigns with it. My real numbers, what it does well, what broke, and who should skip it."
-date: 2026-12-18
+date: 2026-12-19
 kind: third-party
 product:
   name: "Flow AI"
@@ -27,7 +23,7 @@ sources:
   - "context zakir/product-status-2026-12-17.md + lomeyo/company-backbone.md (Flow is still the shared LinkedIn outreach tool on 17 Dec; S&C campaign paused 13 Dec)"
   - "context zakir/monthly-review/campaign-2026-10/linkedin-flow.md §3 (every reply answered the same day or next morning; one-word replies such as Sure, Yes) and §6 (hand refill used 400 search rows)"
   - "context lomeyo/ai-native-progress.md (agents read Flow replies and invites over its MCP)"
-draft: true
+draft: false
 ---
 
 ## The short answer

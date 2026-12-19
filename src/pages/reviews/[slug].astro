@@ -49,33 +49,37 @@ const common = {
  * no rating, ever. The Article is `about` the product's Organization node, the
  * one the Layout graph and the product site declare.
  *
- * Third-party tool → Review with itemReviewed = SoftwareApplication. The
- * rating is included only when Zakir set one, and it is the same number the
- * page shows.
+ * Third-party tool with a rating → Review with itemReviewed =
+ * SoftwareApplication and the same rating the page shows.
+ *
+ * Third-party tool without a rating → Article `about` the SoftwareApplication.
+ * Google requires reviewRating on a Review, so a Review with no rating is an
+ * error in Search Console and earns nothing (decided 2026-12-19).
  */
-const reviewNode = own
+const software = {
+  '@type': 'SoftwareApplication',
+  name: data.product.name,
+  url: productUrl,
+  applicationCategory: data.product.applicationCategory,
+  operatingSystem: data.product.operatingSystem,
+};
+const reviewNode = own || data.rating === undefined
   ? {
       '@type': 'Article',
       '@id': `${url}#article`,
       headline: data.title,
       image: { '@type': 'ImageObject', url: new URL(meta.ogImage, meta.url).href, width: 1200, height: 630 },
-      about: { '@type': 'Organization', '@id': `${productUrl}/#organization`, name: data.product.name, url: productUrl },
+      about: own
+        ? { '@type': 'Organization', '@id': `${productUrl}/#organization`, name: data.product.name, url: productUrl }
+        : software,
       ...common,
     }
   : {
       '@type': 'Review',
       '@id': `${url}#review`,
       name: data.title,
-      itemReviewed: {
-        '@type': 'SoftwareApplication',
-        name: data.product.name,
-        url: productUrl,
-        applicationCategory: data.product.applicationCategory,
-        operatingSystem: data.product.operatingSystem,
-      },
-      ...(data.rating !== undefined
-        ? { reviewRating: { '@type': 'Rating', ratingValue: data.rating, bestRating: 5, worstRating: 1 } }
-        : {}),
+      itemReviewed: software,
+      reviewRating: { '@type': 'Rating', ratingValue: data.rating, bestRating: 5, worstRating: 1 },
       ...common,
     };
 

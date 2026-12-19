@@ -386,10 +386,13 @@ for (const slug of articles) {
  * Zakir 2026-12-18).
  *
  * - A draft is not built, not in the sitemap, not on /reviews/ and not in
- *   llms.txt. Reviews speak in Zakir's name and wait for his go.
+ *   llms.txt. Claude publishes a review when this check passes and the facts
+ *   match their sources (Zakir, 2026-12-19: "always publish ... take the
+ *   decision on behalf of me").
  * - Own product: first line "I built this", Article JSON-LD only, no Review
  *   node and no rating anywhere.
- * - Third-party tool: Review JSON-LD with itemReviewed = SoftwareApplication.
+ * - Third-party tool: Review JSON-LD with itemReviewed = SoftwareApplication
+ *   when rated; unrated → Article about the SoftwareApplication.
  * - Every review shows the disclosure line and the review policy block, and
  *   links at most one sibling Lomeyo site inside the article.
  */
@@ -407,7 +410,8 @@ for (const slug of articles) {
     .filter((f) => f.endsWith('.md'))
     .map((f) => {
       const src = readFileSync(`src/content/reviews/${f}`, 'utf8');
-      return { slug: f.replace(/\.md$/, ''), draft: field(src, 'draft') === 'true', kind: field(src, 'kind') };
+      const rating = field(src, 'rating');
+      return { slug: f.replace(/\.md$/, ''), draft: field(src, 'draft') === 'true', kind: field(src, 'kind'), rating: rating === undefined ? undefined : Number(rating) };
     });
   const built = existsSync('dist/reviews')
     ? readdirSync('dist/reviews', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => e.name)
@@ -461,10 +465,20 @@ for (const slug of articles) {
         ? ok(`${path} (own) no Review node and no rating`)
         : fail(`${path} (own) must not carry Review, reviewRating or aggregateRating`);
     } else {
+      // Rated → Review with reviewRating. Unrated → Article about the tool and
+      // no Review node: Google requires reviewRating on every Review.
+      const rated = r.rating !== undefined;
       const rev = graph.find((n) => n['@type'] === 'Review');
-      rev?.itemReviewed?.['@type'] === 'SoftwareApplication' && rev.itemReviewed.name && rev.author?.name && rev.author?.url === `${SITE}/about`
-        ? ok(`${path} (third-party) Review of a SoftwareApplication by the Person`)
-        : fail(`${path} (third-party) needs Review with itemReviewed SoftwareApplication and author url /about`);
+      const art = graph.find((n) => n['@type'] === 'Article');
+      if (rated) {
+        rev?.itemReviewed?.['@type'] === 'SoftwareApplication' && rev.itemReviewed.name && rev.author?.url === `${SITE}/about` && rev.reviewRating?.ratingValue === r.rating
+          ? ok(`${path} (third-party, rated) Review of a SoftwareApplication with its rating`)
+          : fail(`${path} (third-party, rated) needs Review with itemReviewed SoftwareApplication, author url /about and reviewRating ${r.rating}`);
+      } else {
+        art?.about?.['@type'] === 'SoftwareApplication' && art.about.name && art.author?.url === `${SITE}/about` && !rev && !/reviewRating|aggregateRating/.test(ld)
+          ? ok(`${path} (third-party, unrated) Article about a SoftwareApplication, no Review node`)
+          : fail(`${path} (third-party, unrated) needs an Article about a SoftwareApplication, author url /about, and no Review or rating`);
+      }
       page.includes('data-disclosure="third-party"') ? ok(`${path} (third-party) disclosure shown`) : fail(`${path} (third-party) missing its disclosure line`);
     }
 

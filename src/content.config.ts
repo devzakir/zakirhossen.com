@@ -53,11 +53,13 @@ const writing = defineCollection({
  * - kind `own`: a product Zakir built. The page opens with "I built this",
  *   the JSON-LD is an Article only, and there is never a star rating: Google
  *   ignores self-serving review stars, and a maker cannot rate his own work.
- * - kind `third-party`: a tool he really used. `Review` JSON-LD with
- *   `itemReviewed` = SoftwareApplication. It must say how he got the tool.
+ * - kind `third-party`: a tool he really used. Rated → `Review` JSON-LD with
+ *   `itemReviewed` = SoftwareApplication; unrated → Article about it (Google
+ *   requires reviewRating on a Review). It must say how he got the tool.
  * - Affiliate links only with a visible disclosure and rel="sponsored".
- * - A review speaks in Zakir's name, so every new one starts as `draft: true`
- *   and goes live only after his go. Drafts are not built, not in the sitemap,
+ * - Every new review starts as `draft: true`. Claude publishes it once the
+ *   facts match their sources and check.mjs passes (Zakir, 2026-12-19: "always
+ *   publish ... take the decision on behalf of me"). Drafts are not built, not in the sitemap,
  *   not on the index and not in llms.txt (check.mjs asserts all four).
  */
 const reviews = defineCollection({

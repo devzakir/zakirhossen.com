@@ -1,10 +1,7 @@
 ---
-# DRAFT — waits for Zakir's go. Not built, not in the sitemap, not on /reviews/.
-# To publish: read every number against `sources`, set draft: false and the
-# date to the publish day, then build, check, deploy and run IndexNow.
 title: "Schedule & Chill Review, From the Person Who Built It"
 description: "I built Schedule & Chill, a free scheduler your AI tools post through. What works, what does not yet, who should skip it, with real usage numbers."
-date: 2026-12-18
+date: 2026-12-19
 kind: own
 product:
   name: "Schedule & Chill"
@@ -24,7 +21,7 @@ sources:
   - "context lomeyo/company-backbone.md (founder channels: brand agent posts through the S&C scheduler, 17 Dec)"
   - "live https://schedulenchill.com/pricing read 2026-12-18 (Beta plan: 500 posts a month, 10 channels, 200 MB per video)"
   - "src/data/content.ts projects (on the official MCP Registry since September 2026; REST API with the same capabilities as the dashboard)"
-draft: true
+draft: false
 ---
 
 ## The short answer
