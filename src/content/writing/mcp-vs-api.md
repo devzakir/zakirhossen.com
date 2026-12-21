@@ -130,8 +130,8 @@ model use your product without anyone writing an integration first. Whether
 that is worth building depends entirely on whether models are actually the ones
 deciding what to call in your product.
 
-For me, on a scheduler where the whole point is that an AI tool writes and
-queues the post, it clearly was. On a hiring platform where a human clicks the
+For me, on [a scheduler](/reviews/schedule-and-chill-review/) where the whole
+point is that an AI tool writes and queues the post, it clearly was. On a hiring platform where a human clicks the
 buttons, it clearly was not. JuggleHire has no MCP server for its customers.
 The only one there is a small, read-only server my own agents use to look up
 customer records, and it passes the same test: a model decides what to call.

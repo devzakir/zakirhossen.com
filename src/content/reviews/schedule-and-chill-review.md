@@ -43,9 +43,9 @@ try it. If you need Instagram or Facebook today, skip it for now.
 LinkedIn has its own free scheduler, and so does YouTube Studio. But they are
 made for a person clicking buttons. An AI agent cannot click them.
 
-I build all my software with AI coding agents. I wanted the same agent that
+I build all my software with [AI coding agents](/writing/claude-code-vs-codex/). I wanted the same agent that
 drafts a post to also schedule it, without me copying text into another app.
-So I built a scheduler around an MCP server and a full REST API. My own brand
+So I built a scheduler around [an MCP server](/writing/laravel-mcp/) and a full REST API. My own brand
 agent posts to my channels through it.
 
 ## The numbers so far

@@ -21,7 +21,7 @@ faq:
 ---
 
 I build software products alone. A large part of my working day is spent
-giving instructions to coding agents, mainly Claude Code. Since January 2025 I have
+giving instructions to coding agents, [mainly Claude Code](/writing/claude-code-vs-codex/). Since January 2025 I have
 given a large share of those instructions by voice, with Wispr Flow.
 
 This is not a review written after a week of testing. The app keeps a local
@@ -106,7 +106,7 @@ biggest week since May was about 6,000 words, and nothing stopped me.
 - **The dictionary learns my words.** I have 21 entries: product names like
   JuggleHire, my company name, and the names of people I work with.
 - **Meeting notes reach my agents.** I have used the Notetaker since August 2026
-  for 28 meetings, about 14 hours. Wispr has an MCP server, so Claude Code can
+  for 28 meetings, about 14 hours. Wispr has [an MCP server](/writing/mcp-vs-api/), so Claude Code can
   read those notes directly, and a small script files each new meeting into my
   notes every hour.
 

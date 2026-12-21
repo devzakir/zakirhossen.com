@@ -29,7 +29,7 @@ draft: false
 ## The short answer
 
 Flow is a LinkedIn outreach tool. It finds people, sends connection invites at
-a safe pace, and sends your messages. It also has an MCP server, so an
+a safe pace, and sends your messages. It also has [an MCP server](/writing/mcp-vs-api/), so an
 AI agent can drive it. That is how I use it: my own agents in Claude Code read
 the replies and send the follow-ups through Flow.
 
@@ -44,7 +44,7 @@ I ran two campaigns. The numbers are across all the LinkedIn seats on my plan.
 
 | | Campaign 1 | Campaign 2 |
 |---|---|---|
-| What I sold | JuggleHire Self-Hosted licence | Schedule & Chill (free) |
+| What I sold | JuggleHire Self-Hosted licence | [Schedule & Chill](/reviews/schedule-and-chill-review/) (free) |
 | Dates | 30 Sep to 20 Nov 2026 | 21 Nov to 13 Dec 2026 |
 | People invited | 278 | 343 |
 | Accepted | 117 (42%) | 60 (17%) |
