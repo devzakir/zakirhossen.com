@@ -240,6 +240,22 @@ for (const [file, path] of [
   html.includes('href="/about"') ? ok('homepage links /about') : fail('homepage does not link /about');
 }
 
+// Links from the page body, not only the nav and byline: /about and /now had
+// two each before 2026-12-22, and an own-product review had one.
+{
+  const body = (f) => (readFileSync(f, 'utf8').match(/<main[\s\S]*?<\/main>/)?.[0] ?? '').replace(/<(header|nav|footer)[\s>][\s\S]*?<\/\1>/g, '');
+  for (const [f, href] of [
+    ['dist/index.html', '/about'],
+    ['dist/index.html', '/now/'],
+    ['dist/now/index.html', '/about'],
+    ['dist/projects/index.html', '/now/'],
+    ['dist/projects/index.html', '/reviews/schedule-and-chill-review/'],
+    ...readdirSync('dist/writing', { withFileTypes: true }).filter((e) => e.isDirectory()).map((e) => [`dist/writing/${e.name}/index.html`, '/about']),
+  ]) {
+    body(f).includes(`href="${href}"`) ? ok(`${f} body links ${href}`) : fail(`${f} body lost its link to ${href}`);
+  }
+}
+
 // Every sitemap URL carries a real <lastmod>. Without it Google has no signal
 // to re-crawl, and on a low-authority domain that means never.
 {

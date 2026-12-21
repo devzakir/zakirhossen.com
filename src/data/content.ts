@@ -2,12 +2,12 @@ export const content = {
   meta: {
     title: 'Zakir Hossen — solo founder building software in the open',
     description:
-      'Bangladeshi solo founder building JuggleHire and Schedule & Chill under Lomeyo, LLC. Built in the open, with real numbers and real failures.',
+      'Zakir Hossen (devzakir) is a Bangladeshi solo founder. He builds JuggleHire and Schedule & Chill under Lomeyo, LLC, in the open, with real numbers.',
     url: 'https://zakirhossen.com',
     ogImage: '/og-v1.png',
     // The homepage's <lastmod> in the sitemap. Bump it when the homepage copy
     // changes. New posts bump it on their own (the newest post date wins).
-    updated: '2026-11-19',
+    updated: '2026-12-22',
   },
 
   // Machine-readable identity. Feeds the Person JSON-LD — the thing Google's
@@ -156,7 +156,7 @@ export const content = {
         'Software I build and run alone under Lomeyo, LLC: JuggleHire, Schedule & Chill, LomeyoLabs, AgencyCalm and RemoteCalm, plus Sohoj Biye.',
     },
     // The page's <lastmod> in the sitemap. Bump it when this section changes.
-    updated: '2026-12-18',
+    updated: '2026-12-22',
     heading: 'Projects',
     // Every fact below comes from the product's own facts file in the shared
     // context repo (jugglehire.md, snchill.md, lomeyo.md,
@@ -196,6 +196,8 @@ export const content = {
           'Listed on the official MCP Registry since September 2026.',
           'A full REST API with the same capabilities as the dashboard, and a media library for images, PDFs and video.',
         ],
+        // My own review on this site, linked under the card.
+        review: { label: 'My review of Schedule & Chill, as the person who built it', href: '/reviews/schedule-and-chill-review/' },
       },
       {
         name: 'LomeyoLabs',
