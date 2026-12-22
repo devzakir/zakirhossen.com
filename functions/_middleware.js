@@ -36,7 +36,15 @@ const REDIRECT_HOSTS = new Set([
 // /sitemap.xml: Astro's sitemap integration writes /sitemap-index.xml, which is
 // what robots.txt names. Many crawlers and SEO tools still probe /sitemap.xml
 // first and got a 404.
-const PATH_REDIRECTS = new Map([['/sitemap.xml', '/sitemap-index.xml']]);
+//
+// /reviews/flow-ai-review/: unpublished 2026-12-22 (Zakir). Pages kept serving
+// its cached copy after the deploy, so the redirect runs ahead of that cache.
+// Remove both lines if the review is ever published again.
+const PATH_REDIRECTS = new Map([
+  ['/sitemap.xml', '/sitemap-index.xml'],
+  ['/reviews/flow-ai-review', '/reviews/'],
+  ['/reviews/flow-ai-review/', '/reviews/'],
+]);
 
 const YEAR = 31536000;
 
