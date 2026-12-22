@@ -23,7 +23,7 @@ sources:
   - "context zakir/product-status-2026-12-17.md + lomeyo/company-backbone.md (Flow is still the shared LinkedIn outreach tool on 17 Dec; S&C campaign paused 13 Dec)"
   - "context zakir/monthly-review/campaign-2026-10/linkedin-flow.md §3 (every reply answered the same day or next morning; one-word replies such as Sure, Yes) and §6 (hand refill used 400 search rows)"
   - "context lomeyo/ai-native-progress.md (agents read Flow replies and invites over its MCP)"
-draft: false
+draft: true
 ---
 
 ## The short answer
